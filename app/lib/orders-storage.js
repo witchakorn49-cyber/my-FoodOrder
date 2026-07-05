@@ -50,13 +50,15 @@ export async function placeOrder(items, tableNumber) {
   if (error) throw error;
 }
 
-// ดึง log การสั่งล่าสุด (จำกัดจำนวนแถว)
-export async function getPurchases(limit = 100) {
-  const { data, error } = await supabase
+// ดึง log การสั่งล่าสุด (จำกัดจำนวนแถว, กรองตามโต๊ะได้)
+export async function getPurchases(limit = 100, tableNumber) {
+  let query = supabase
     .from("purchases")
     .select()
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (tableNumber) query = query.eq("table_number", Number(tableNumber));
+  const { data, error } = await query;
   if (error) throw error;
   return data || [];
 }
